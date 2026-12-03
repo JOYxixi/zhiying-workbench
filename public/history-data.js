@@ -60,5 +60,18 @@
       previous = current;
     } };
   }
-  return { groupJobsByBatch, normalizeProgress, getJobProgress, formatTerminalNotification, createFailureWatch, createTerminalWatch };
+  function reportWorkbenchVisibility({window:win,document:doc,now=Date.now}) {
+    let last=-Infinity,disposed=false;
+    const active=()=>!disposed&&doc.visibilityState==='visible'&&doc.hasFocus();
+    function send(openedAt,attempt=0){
+      if(!active())return;
+      win.fetch('http://127.0.0.1:18765/workbench-visible',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain'},body:JSON.stringify({openedAt}),signal:AbortSignal.timeout(2500)})
+        .then(response=>{if(!response.ok)throw Error('notifier unavailable');})
+        .catch(()=>{if(attempt<2&&active())win.setTimeout(()=>send(openedAt,attempt+1),1000);});
+    }
+    function entered(){if(!active())return;const at=now();if(at-last<700)return;last=at;send(at);}
+    win.addEventListener('focus',entered);win.addEventListener('pageshow',entered);doc.addEventListener('visibilitychange',entered);entered();
+    return {dispose(){disposed=true;win.removeEventListener('focus',entered);win.removeEventListener('pageshow',entered);doc.removeEventListener('visibilitychange',entered);}};
+  }
+  return { groupJobsByBatch, normalizeProgress, getJobProgress, formatTerminalNotification, createFailureWatch, createTerminalWatch, reportWorkbenchVisibility };
 });

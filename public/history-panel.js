@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  historyData.reportWorkbenchVisibility({ window, document });
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const labels = { queued: '排队中', uploading: '上传素材中', creating: '提交中', submitted: '已提交', processing: '生成中', downloading: '下载中', completed: '已完成', failed: '失败', uncertain: '待核对' };
